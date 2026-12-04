@@ -131,8 +131,8 @@ def create_workbook():
         bottom=Side(style="thin", color="94A3B8"),
     )
 
-    # Fundo geral da área visível (A1:M38)
-    for r in range(1, 39):
+    # Fundo geral da área visível (A1:M40)
+    for r in range(1, 41):
         for c in range(1, 14):
             ws.cell(r, c).fill = bg_app
 
@@ -386,6 +386,97 @@ def create_workbook():
     ws["E30"].alignment = Alignment(horizontal="right", vertical="center")
     ws["E30"].border = calc_border
     ws.row_dimensions[30].height = 22
+
+    # -------------------------------------------------------------------------
+    # BLOCO 5: REINVESTIMENTO AUTOMÁTICO VS. SAQUE DOS DIVIDENDOS (B32:E37)
+    # -------------------------------------------------------------------------
+    ws.merge_cells("B32:E32")
+    ws["B32"] = "5. REINVESTIMENTO AUTOMÁTICO VS. SAQUE DOS DIVIDENDOS"
+    ws["B32"].fill = card_header_fill
+    ws["B32"].font = font_section
+    ws["B32"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws.row_dimensions[32].height = 24
+
+    comp_headers = ["Estratégia no Prazo", "Patrimônio Final", "Dividendos/Mês (Final)", "Total Sacado no Período"]
+    for c_idx, h in enumerate(comp_headers, start=2):
+        c = ws.cell(33, c_idx, h)
+        c.fill = sub_header_fill
+        c.font = header_font
+        c.alignment = Alignment(horizontal="center", vertical="center")
+        c.border = calc_border
+    ws.row_dimensions[33].height = 22
+
+    # Linha 34: Com Reinvestimento Automático
+    ws.cell(34, 2, "Com Reinvestimento (Juros Compostos)").font = font_label
+    ws.cell(34, 2).fill = accent_green_fill
+    ws.cell(34, 2).border = calc_border
+
+    ws.cell(34, 3, "=D9").number_format = "R$ #,##0.00"
+    ws.cell(34, 3).font = font_kpi
+    ws.cell(34, 3).fill = accent_green_fill
+    ws.cell(34, 3).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(34, 3).border = calc_border
+
+    ws.cell(34, 4, "=D10").number_format = "R$ #,##0.00"
+    ws.cell(34, 4).font = font_kpi
+    ws.cell(34, 4).fill = accent_green_fill
+    ws.cell(34, 4).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(34, 4).border = calc_border
+
+    ws.cell(34, 5, 0).number_format = "R$ #,##0.00"
+    ws.cell(34, 5).font = font_calc
+    ws.cell(34, 5).fill = calc_fill
+    ws.cell(34, 5).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(34, 5).border = calc_border
+    ws.row_dimensions[34].height = 22
+
+    # Linha 35: Sem Reinvestimento (Saque Mensal dos Dividendos)
+    ws.cell(35, 2, "Sem Reinvestimento (Saque Mensal)").font = font_label
+    ws.cell(35, 2).fill = calc_fill
+    ws.cell(35, 2).border = calc_border
+
+    ws.cell(35, 3, "=aporte*prazo_anos*12").number_format = "R$ #,##0.00"
+    ws.cell(35, 3).font = font_calc
+    ws.cell(35, 3).fill = calc_fill
+    ws.cell(35, 3).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(35, 3).border = calc_border
+
+    ws.cell(35, 4, "=C35*taxa_mensal").number_format = "R$ #,##0.00"
+    ws.cell(35, 4).font = font_calc
+    ws.cell(35, 4).fill = calc_fill
+    ws.cell(35, 4).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(35, 4).border = calc_border
+
+    ws.cell(35, 5, "=aporte*taxa_mensal*(prazo_anos*12)*((prazo_anos*12)+1)/2").number_format = "R$ #,##0.00"
+    ws.cell(35, 5).font = font_calc
+    ws.cell(35, 5).fill = calc_fill
+    ws.cell(35, 5).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(35, 5).border = calc_border
+    ws.row_dimensions[35].height = 22
+
+    # Linha 36: Diferença (Ganho por Reinvestir)
+    ws.cell(36, 2, "Diferença (Efeito Juros Compostos)").font = bold_font
+    ws.cell(36, 2).fill = bg_app
+    ws.cell(36, 2).border = calc_border
+
+    ws.cell(36, 3, "=C34-C35").number_format = "R$ #,##0.00"
+    ws.cell(36, 3).font = bold_font
+    ws.cell(36, 3).fill = bg_app
+    ws.cell(36, 3).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(36, 3).border = calc_border
+
+    ws.cell(36, 4, "=D34-D35").number_format = "R$ #,##0.00"
+    ws.cell(36, 4).font = bold_font
+    ws.cell(36, 4).fill = bg_app
+    ws.cell(36, 4).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(36, 4).border = calc_border
+
+    ws.cell(36, 5, "=E34-E35").number_format = "R$ #,##0.00"
+    ws.cell(36, 5).font = bold_font
+    ws.cell(36, 5).fill = bg_app
+    ws.cell(36, 5).alignment = Alignment(horizontal="right", vertical="center")
+    ws.cell(36, 5).border = calc_border
+    ws.row_dimensions[36].height = 22
 
     # -------------------------------------------------------------------------
     # INTERVALOS NOMEADOS (DEFINED NAMES)

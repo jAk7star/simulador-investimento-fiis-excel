@@ -84,3 +84,16 @@ Os pesos abaixo são **exemplos didáticos** para testar a ferramenta (não são
 3. **Simulação paralela com 30% do salário** no bloco de Configurações Globais, mostrando quanto você acumularia se seguisse a regra dos 30%.
 4. **Comparativo Reinvestimento vs. Saque** para deixar visível o peso dos juros compostos no longo prazo.
 5. **Geração automatizada via Python** com o script [`gerar_simulador.py`](gerar_simulador.py), caso queira recriar ou adaptar a planilha [`simulador_fiis.xlsx`](simulador_fiis.xlsx) rapidamente.
+
+---
+
+## Prints da ferramenta em funcionamento
+
+Mesma simulação (`Aporte = R$ 1.500,00`, `Prazo = 10 anos`, `Taxa = 0,85% a.m.`) comparando dois perfis na lista suspensa:
+
+### Perfil Moderado
+![Simulador FIIs - Perfil Moderado](screenshots/simulador_moderado.png)
+
+### Perfil Conservador
+![Simulador FIIs - Perfil Conservador](screenshots/simulador_conservador.png)
+

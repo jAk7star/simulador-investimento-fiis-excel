@@ -544,6 +544,7 @@ def create_workbook():
         ws.column_dimensions[col_letter].width = width
 
     # Configurar impressão em página única (paisagem) para exportação contínua
+    ws.print_area = "B2:L36"
     ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
     ws.sheet_properties.pageSetUpPr.fitToPage = True

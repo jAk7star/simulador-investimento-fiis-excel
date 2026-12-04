@@ -543,6 +543,13 @@ def create_workbook():
     for col_letter, width in col_widths.items():
         ws.column_dimensions[col_letter].width = width
 
+    # Configurar impressão em página única (paisagem) para exportação contínua
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 1
+
     wb.save("simulador_fiis.xlsx")
     print("Planilha simulador_fiis.xlsx gerada com sucesso!")
 

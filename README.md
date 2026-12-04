@@ -1,68 +1,69 @@
-# Simulador de Investimento em Fundos Imobiliários (FIIs) no Excel
+# Simulador de Investimento em Fundos Imobiliários (FIIs)
 
-Planilha interativa com visual de aplicativo desenvolvida em Excel para simular o acúmulo de patrimônio, a renda passiva mensal (dividendos) e a alocação do aporte em **6 tipos de Fundos Imobiliários**, de acordo com o perfil de investidor selecionado.
+Quem começa a investir em Fundos Imobiliários geralmente esbarra nas mesmas dúvidas: *quanto preciso guardar por mês? Em quanto tempo chego lá? Quanto isso vai me render de aluguel mensal?* Em vez de fazer contas soltas toda vez que o salário cai, esta planilha funciona como um pequeno aplicativo: você preenche seus números em poucos campos e enxerga o plano completo na hora, sem precisar mexer em nenhuma fórmula.
 
-> **Nota:** Todos os valores presentes no arquivo (`Salário Mensal = R$ 5.000,00`, `Aporte = R$ 1.500,00`, `Taxa = 0,85% a.m.`) são dados fictícios de exemplo.
-
----
-
-## 1. As 5 Perguntas de Negócio (e onde cada resposta aparece)
-
-Na aba **`Simulador_FIIs`**, o bloco **1. Simulador Principal** responde diretamente às cinco perguntas:
-
-| # | Pergunta de Negócio | Célula | Tipo |
-|---|---|---|---|
-| 1 | **Quanto investir por mês?** | `D6:E6` (`aporte`) | Entrada do usuário (ex: R$ 1.500,00) |
-| 2 | **Por quantos anos?** | `D7:E7` (`prazo_anos`) | Entrada do usuário (ex: 10 anos) |
-| 3 | **Qual a taxa de rendimento mensal?** | `D8:E8` (`=taxa_mensal`) | Calculada / vinculada às Configurações Globais (`J8`, ex: 0,85% a.m.) |
-| 4 | **Quanto de patrimônio vai acumular?** | `D9:E9` | Calculada com `VF` (`=VF(taxa_mensal; prazo_anos*12; -aporte)`) |
-| 5 | **Quanto vai receber de dividendos por mês?** | `D10:E10` | Calculada (`=D9*taxa_mensal`) |
+> **Importante:** todos os valores que aparecem no arquivo (`Salário de R$ 5.000,00`, `Aporte de R$ 1.500,00`, `Taxa de 0,85% ao mês`) são apenas exemplos para demonstração.
 
 ---
 
-## 2. Como `VF` e `PROCV` entram nos cálculos
+## O que a planilha responde (e onde olhar)
 
-### Função `VF` (Valor Futuro)
-Utilizada tanto no **Simulador Principal** (`D9`) quanto na tabela de **Projeção de Cenários (2 a 30 anos)** (`D15:D19`) e na **Simulação com Aporte Sugerido de 30%** (`J9`):
+Logo na primeira tela (`Simulador_FIIs`), o bloco principal responde às cinco perguntas essenciais de quem está planejando a carteira:
+
+1. **Quanto investir por mês?** — Você informa em `D6:E6` (`aporte`).
+2. **Por quantos anos?** — Você escolhe o prazo em `D7:E7` (`prazo_anos`).
+3. **Qual a taxa de rendimento mensal?** — Puxada automaticamente das configurações (`D8:E8`, vinculada a `J8`).
+4. **Quanto de patrimônio vai acumular?** — Calculado em `D9:E9`.
+5. **Quanto vai receber de dividendos por mês?** — Calculado em `D10:E10`.
+
+Abaixo desse resumo, a planilha abre três visões práticas:
+- **Cenários de 2 a 30 anos (`B13:E19`)**: mostra como o tempo acelera o resultado para o mesmo aporte mensal.
+- **Divisão por perfil (`B21:E30`)**: você escolhe entre *Conservador*, *Moderado* ou *Arrojado* na lista suspensa (`C22`) e vê quanto dinheiro vai para cada um dos 6 tipos de FIIs.
+- **Reinvestir vs. Sacar (`B32:E36`)**: compara o patrimônio final de quem reinveste os dividendos todos os meses contra quem prefere sacar a renda mensal desde o início.
+
+---
+
+## Como as contas funcionam por baixo dos panos
+
+### O efeito do tempo com `VF`
+Para descobrir o patrimônio acumulado (`D9`, `J9` e na tabela de cenários `D15:D19`), a planilha usa a função **Valor Futuro (`VF`)**:
+
 ```excel
 =VF(taxa_mensal; prazo_anos*12; -aporte)
 ```
-- **`taxa`**: `taxa_mensal` (rendimento mensal da carteira).
-- **`nper`**: `prazo_anos * 12` (total de meses do investimento).
-- **`pgto`**: `-aporte` (valor negativo por convenção de fluxo de caixa/saída mensal).
 
-### Função `PROCV` com Chave Composta
-Na aba de apoio **`Base_Perfis`**, a coluna `A` cria uma **chave composta** unindo o perfil e o tipo de FII:
-```excel
-=B2&"|"&C2
-```
-Exemplo: `Moderado|Tijolo - Logística`.
+Ela pega a taxa mensal, multiplica os anos por 12 para contar em meses e aplica o aporte mensal (com sinal negativo, que é o padrão do Excel para saídas de caixa).
 
-Na aba principal **`Simulador_FIIs`** (linhas `24` a `29`), a coluna `C` monta a mesma chave dinâmica usando o intervalo nomeado `perfil_escolhido` (`C22`), e a coluna `D` busca o percentual exato com `PROCV`:
+### A divisão por perfil com `PROCV` e chave composta
+Na aba de apoio `Base_Perfis`, cada linha combina o nome do perfil com o tipo de fundo na coluna `A` (`=B2&"|"&C2`), formando uma chave única como `Moderado|Tijolo - Logística`.
+
+Na tela principal, a coluna `C` monta essa mesma chave usando o perfil que você escolheu na lista (`perfil_escolhido&"|"&B24`), e o `PROCV` traz o percentual exato:
+
 ```excel
 =PROCV(C24; tabela_perfis; 4; FALSO)
 ```
-Em seguida, a coluna `E` multiplica o percentual pelo `aporte` mensal (`=aporte*D24`).
+
+Assim, basta trocar o perfil na lista para a tabela inteira e o gráfico de pizza se ajustarem sozinhos.
 
 ---
 
-## 3. Intervalos Nomeados Criados
+## Intervalos nomeados utilizados
 
-| Nome | Referência | Finalidade |
-|---|---|---|
-| `aporte` | `Simulador_FIIs!$D$6` | Valor do aporte mensal informado |
-| `prazo_anos` | `Simulador_FIIs!$D$7` | Prazo da simulação em anos |
-| `taxa_mensal` | `Simulador_FIIs!$J$8` | Taxa de rendimento mensal da carteira |
-| `salario` | `Simulador_FIIs!$J$6` | Salário mensal de referência |
-| `sugestao_aporte` | `Simulador_FIIs!$J$7` | Sugestão de aporte equivalente a 30% do salário |
-| `perfil_escolhido` | `Simulador_FIIs!$C$22` | Perfil selecionado na lista suspensa (Validação de Dados) |
-| `tabela_perfis` | `Base_Perfis!$A$2:$D$19` | Tabela de apoio com chave composta, perfil, tipo de FII e percentual |
+Para evitar fórmulas cheias de endereços difíceis de ler (como `$D$6` ou `Base_Perfis!$A$2:$D$19`), os campos principais receberam nomes claros:
+
+- `aporte` (`Simulador_FIIs!$D$6`) — quanto você investe por mês
+- `prazo_anos` (`Simulador_FIIs!$D$7`) — duração do plano em anos
+- `taxa_mensal` (`Simulador_FIIs!$J$8`) — rendimento mensal esperado da carteira
+- `salario` (`Simulador_FIIs!$J$6`) — salário mensal de referência
+- `sugestao_aporte` (`Simulador_FIIs!$J$7`) — cálculo automático de 30% do salário
+- `perfil_escolhido` (`Simulador_FIIs!$C$22`) — perfil selecionado na lista suspensa
+- `tabela_perfis` (`Base_Perfis!$A$2:$D$19`) — tabela de apoio com os percentuais
 
 ---
 
-## 4. Percentuais por Perfil de Investidor
+## Percentuais de cada perfil
 
-Os percentuais abaixo são **exemplos didáticos** (não constituem recomendação de investimento) e cada perfil soma exatamente **100%**:
+Os pesos abaixo são **exemplos didáticos** para testar a ferramenta (não são recomendação de investimento) e cada coluna fecha em **100%**:
 
 | Tipo de Fundo Imobiliário | Conservador | Moderado | Arrojado |
 |---|---|---|---|
@@ -76,10 +77,10 @@ Os percentuais abaixo são **exemplos didáticos** (não constituem recomendaç�
 
 ---
 
-## 5. Evoluções em relação à ferramenta base
+## O que foi adicionado além do modelo base
 
-Além da estrutura principal, foram adicionadas as seguintes melhorias:
-1. **Gráfico de Pizza dinâmico** com a divisão do aporte entre os 6 tipos de FIIs, atualizado automaticamente ao trocar o perfil na lista suspensa.
-2. **Gráfico de Colunas** comparando o patrimônio acumulado nos cenários de 2, 5, 10, 20 e 30 anos.
-3. **Segunda simulação automática** no bloco de Configurações Globais comparando o patrimônio e os dividendos obtidos caso o usuário utilize a **sugestão de aporte de 30% do salário** (`sugestao_aporte`).
-4. **Reprodutibilidade via Python**: o script [`gerar_simulador.py`](gerar_simulador.py) gera toda a planilha [`simulador_fiis.xlsx`](simulador_fiis.xlsx) de forma automatizada.
+1. **Gráfico de Pizza dinâmico** para visualizar na hora como o aporte se divide entre os 6 tipos de FIIs conforme o perfil escolhido.
+2. **Gráfico de Colunas** comparando o crescimento do patrimônio nos cenários de 2, 5, 10, 20 e 30 anos.
+3. **Simulação paralela com 30% do salário** no bloco de Configurações Globais, mostrando quanto você acumularia se seguisse a regra dos 30%.
+4. **Comparativo Reinvestimento vs. Saque** para deixar visível o peso dos juros compostos no longo prazo.
+5. **Geração automatizada via Python** com o script [`gerar_simulador.py`](gerar_simulador.py), caso queira recriar ou adaptar a planilha [`simulador_fiis.xlsx`](simulador_fiis.xlsx) rapidamente.
